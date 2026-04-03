@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype Planning Familial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        body { background-color: #f0f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .app-container { max-width: 450px; margin: 0 auto; min-height: 100vh; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <section id="page-accueil" class="page active p-8 text-center">
+        <div class="mt-20 mb-12">
+            <div class="bg-emerald-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-users text-4-xl text-emerald-600 text-3xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">Planning Familial</h1>
+            <p class="text-gray-500">Organisez votre quotidien sereinement</p>
+        </div>
+        <div class="space-y-4">
+            <button onclick="showPage('page-login')" class="w-full bg-emerald-500 text-white py-3 rounded-xl font-semibold hover:bg-emerald-600 transition">Se connecter</button>
+            <button onclick="showPage('page-signup')" class="w-full border-2 border-emerald-500 text-emerald-600 py-3 rounded-xl font-semibold">Créer un compte</button>
+        </div>
+    </section>
+
+    <section id="page-login" class="page p-8">
+        <button onclick="showPage('page-accueil')" class="mb-6 text-gray-400"><i class="fas fa-arrow-left"></i> Retour</button>
+        <h2 class="text-2xl font-bold mb-6">Connexion</h2>
+        <div class="space-y-4">
+            <input type="email" placeholder="Email" class="w-full p-4 bg-gray-50 border rounded-xl outline-none focus:border-emerald-500">
+            <input type="password" placeholder="Mot de passe" class="w-full p-4 bg-gray-50 border rounded-xl outline-none focus:border-emerald-500">
+            <button onclick="checkLogin()" class="w-full bg-emerald-500 text-white py-4 rounded-xl font-semibold shadow-lg">Se connecter</button>
+            <div id="error-msg" class="hidden text-red-500 text-center text-sm bg-red-50 p-2 rounded">
+                Échec de connexion. Veuillez réessayer.
+            </div>
+        </div>
+    </section>
+
+    <section id="page-dashboard" class="page">
+        <header class="bg-emerald-600 p-6 text-white rounded-b-3xl">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">Tableau de bord</h2>
+                <button onclick="showPage('page-logout')" class="opacity-80"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+            <p class="mt-2 opacity-90">Bonjour la famille !</p>
+        </header>
+        
+        <div class="p-6 grid grid-cols-2 gap-4">
+            <button onclick="showPage('page-rdv')" class="p-4 bg-white border border-gray-100 shadow-sm rounded-2xl flex flex-col items-center">
+                <i class="fas fa-calendar-plus text-emerald-500 text-2xl mb-2"></i>
+                <span class="text-sm font-medium">Gérer RDV</span>
+            </button>
+            <button onclick="showPage('page-listes')" class="p-4 bg-white border border-gray-100 shadow-sm rounded-2xl flex flex-col items-center">
+                <i class="fas fa-clipboard-list text-blue-500 text-2xl mb-2"></i>
+                <span class="text-sm font-medium">Listes / Tâches</span>
+            </button>
+            <button onclick="showPage('page-consultation-1')" class="p-4 bg-white border border-gray-100 shadow-sm rounded-2xl flex flex-col items-center">
+                <i class="fas fa-eye text-purple-500 text-2xl mb-2"></i>
+                <span class="text-sm font-medium">Consulter</span>
+            </button>
+            <button onclick="showPage('page-profil')" class="p-4 bg-white border border-gray-100 shadow-sm rounded-2xl flex flex-col items-center">
+                <i class="fas fa-user-cog text-orange-500 text-2xl mb-2"></i>
+                <span class="text-sm font-medium">Profil</span>
+            </button>
+        </div>
+    </section>
+
+    <section id="page-rdv" class="page p-6">
+        <div class="flex items-center mb-6">
+            <button onclick="showPage('page-dashboard')" class="mr-4 text-emerald-600 font-bold">←</button>
+            <h2 class="text-xl font-bold">Ajouter un RDV</h2>
+        </div>
+        <div class="space-y-4">
+            <input type="text" placeholder="Titre du rendez-vous" class="w-full p-4 border rounded-xl">
+            <button onclick="showPage('page-rdv-options')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Valider</button>
+            <button onclick="showPage('page-rdv-edit')" class="w-full bg-gray-100 text-gray-600 py-3 rounded-xl">Modifier</button>
+        </div>
+    </section>
+
+    <section id="page-rdv-options" class="page p-6">
+        <h2 class="text-xl font-bold mb-6">Options du RDV</h2>
+        <div class="space-y-6">
+            <div class="p-4 bg-emerald-50 rounded-xl">
+                <p class="font-bold mb-2">Priorité</p>
+                <div class="flex gap-2"><span class="bg-red-500 text-white px-3 py-1 rounded text-xs">Haute</span></div>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl">
+                <p class="font-bold mb-2">Catégorie</p>
+                <span class="text-sm text-blue-600">Santé / École</span>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-xl">
+                <p class="font-bold mb-2">Rappel</p>
+                <span class="text-sm text-purple-600">Activé (15 min avant)</span>
+            </div>
+            <button onclick="showPage('page-dashboard')" class="w-full bg-emerald-600 text-white py-3 rounded-xl">Terminer</button>
+        </div>
+    </section>
+
+    <section id="page-listes" class="page p-6 text-center">
+        <h2 class="text-xl font-bold mb-6">Éditer la liste de course</h2>
+        <div class="text-left mb-6">
+            <div class="flex items-center gap-2 border-b py-2"><input type="checkbox"> <span>Lait</span></div>
+            <div class="flex items-center gap-2 border-b py-2"><input type="checkbox"> <span>Pain</span></div>
+        </div>
+        <button onclick="showPage('page-taches')" class="w-full bg-blue-500 text-white py-3 rounded-xl">Suivant (Attribuer tâches)</button>
+        <button onclick="showPage('page-dashboard')" class="mt-4 text-gray-400 block w-full">Annuler</button>
+    </section>
+
+    <section id="page-taches" class="page p-6">
+        <h2 class="text-xl font-bold mb-6">Attribuer les tâches</h2>
+        <div class="bg-gray-50 p-4 rounded-xl mb-4 text-sm italic text-gray-600">Assigner les tâches aux membres de la famille...</div>
+        <button onclick="showPage('page-dashboard')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Validation</button>
+    </section>
+
+    <section id="page-consultation-1" class="page p-6">
+        <div class="text-sm text-emerald-500 font-bold mb-2 underline">Étape 1/4</div>
+        <h2 class="text-xl font-bold mb-4 italic text-emerald-800">Consulter les tâches assignées</h2>
+        <div class="h-40 bg-gray-100 rounded-2xl mb-6"></div>
+        <button onclick="showPage('page-consultation-2')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Suivant</button>
+    </section>
+
+    <section id="page-consultation-2" class="page p-6">
+        <div class="text-sm text-emerald-500 font-bold mb-2 underline">Étape 2/4</div>
+        <h2 class="text-xl font-bold mb-4 italic text-emerald-800">Consulter la liste de course</h2>
+        <div class="h-40 bg-gray-100 rounded-2xl mb-6"></div>
+        <button onclick="showPage('page-consultation-3')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Suivant</button>
+    </section>
+
+    <section id="page-consultation-3" class="page p-6">
+        <div class="text-sm text-emerald-500 font-bold mb-2 underline">Étape 3/4</div>
+        <h2 class="text-xl font-bold mb-4 italic text-emerald-800">Consulter les rendez-vous</h2>
+        <div class="h-40 bg-gray-100 rounded-2xl mb-6"></div>
+        <button onclick="showPage('page-consultation-4')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Suivant</button>
+    </section>
+
+    <section id="page-consultation-4" class="page p-6">
+        <div class="text-sm text-emerald-500 font-bold mb-2 underline">Étape 4/4</div>
+        <h2 class="text-xl font-bold mb-4 italic text-emerald-800">Consulter les menus</h2>
+        <div class="h-40 bg-gray-100 rounded-2xl mb-6"></div>
+        <button onclick="showPage('page-dashboard')" class="w-full bg-emerald-600 text-white py-3 rounded-xl">Retour tableau de bord</button>
+    </section>
+
+    <section id="page-profil" class="page p-6">
+        <h2 class="text-xl font-bold mb-6 italic text-emerald-800">Gérer le profil</h2>
+        <div class="flex items-center gap-4 mb-8">
+            <div class="w-16 h-16 bg-gray-200 rounded-full"></div>
+            <div>
+                <p class="font-bold">Utilisateur Parent</p>
+                <p class="text-xs text-gray-500">parent@famille.fr</p>
+            </div>
+        </div>
+        <button onclick="showPage('page-planning-change')" class="w-full bg-orange-500 text-white py-3 rounded-xl mb-4 italic">Suivant</button>
+        <button onclick="showPage('page-dashboard')" class="w-full text-gray-400">Annuler</button>
+    </section>
+
+    <section id="page-planning-change" class="page p-6">
+        <h2 class="text-xl font-bold mb-6 italic text-emerald-800">Demander un changement de planning</h2>
+        <textarea placeholder="Décrivez votre demande..." class="w-full p-4 border rounded-xl mb-4 h-32"></textarea>
+        <button onclick="alert('Demande envoyée !'); showPage('page-dashboard')" class="w-full bg-emerald-500 text-white py-3 rounded-xl">Demande envoyée</button>
+    </section>
+
+    <section id="page-logout" class="page p-8 text-center">
+        <h2 class="text-xl font-bold mb-6">Déconnexion</h2>
+        <p class="mb-8 text-gray-500">Êtes-vous sûr de vouloir quitter ?</p>
+        <button onclick="showPage('page-accueil')" class="w-full bg-red-500 text-white py-3 rounded-xl mb-4">Suppression confirmée (Quitter)</button>
+        <button onclick="showPage('page-dashboard')" class="w-full text-gray-400">Annuler</button>
+    </section>
+
+</div>
+
+<script>
+    function showPage(pageId) {
+        // Cacher toutes les pages
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        // Afficher la page demandée
+        document.getElementById(pageId).classList.add('active');
+        // Reset erreur login si on change de page
+        document.getElementById('error-msg').classList.add('hidden');
+    }
+
+    function checkLogin() {
+        // Simulation d'échec ou réussite selon le diagramme
+        const success = Math.random() > 0.3; 
+        if(success) {
+            showPage('page-dashboard');
+        } else {
+            document.getElementById('error-msg').classList.remove('hidden');
+        }
+    }
+</script>
+
+</body>
+</html>
