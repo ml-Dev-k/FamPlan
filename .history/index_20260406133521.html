@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FamPlan — Prototype Interactif</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:       #4A90A4;
+  --primary-dk:    #2C6E82;
+  --primary-lt:    #E6F4F8;
+  --primary-md:    #B8DDE8;
+  --accent:        #6DBF9E;
+  --accent-dk:     #3D9972;
+  --accent-lt:     #E8F7F1;
+  --warm:          #F4A261;
+  --warm-lt:       #FEF3EA;
+  --danger:        #E07070;
+  --danger-lt:     #FDEAEA;
+  --warn:          #F4C261;
+  --warn-lt:       #FEF8EA;
+  --purple:        #9B8EC4;
+  --purple-lt:     #F0EDF8;
+  --bg:            #F0F4F8;
+  --surface:       #FFFFFF;
+  --surface2:      #F7FAFB;
+  --text:          #1E2D3A;
+  --text2:         #4A6070;
+  --text3:         #8AA0B0;
+  --border:        #DDE8EE;
+  --shadow-sm:     0 1px 4px rgba(44,110,130,.08);
+  --shadow:        0 4px 16px rgba(44,110,130,.12);
+  --shadow-lg:     0 8px 32px rgba(44,110,130,.18);
+  --radius:        18px;
+  --radius-sm:     12px;
+  --radius-xs:     8px;
+  --font:          'Nunito', sans-serif;
+  --font-body:     'Nunito Sans', sans-serif;
+  /* member colors */
+  --c-sophie:      #E07B9A;
+  --c-karim:       #5B8FD4;
+  --c-lina:        #5BB89A;
+  --c-theo:        #E09A5B;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px 60px;
+}
+
+/* ============================================================
+   PHONE SHELL
+============================================================ */
+.phone-shell {
+  width: 375px;
+  min-height: 812px;
+  background: var(--surface);
+  border-radius: 44px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.7) inset,
+    0 0 0 10px #1A232C,
+    0 24px 80px rgba(20,40,60,.35);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--primary-dk);
+  color: white;
+  flex-shrink: 0;
+  transition: background .3s;
+}
+.status-bar.light { background: transparent; color: var(--text); }
+.status-bar.white-bg { background: white; color: var(--text); }
+.status-bar.green  { background: var(--accent-dk); }
+.status-bar.warm   { background: #C96A35; }
+.status-icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+
+/* Page system */
+.page { display: none; flex-direction: column; flex: 1; overflow: hidden; animation: fadeSlide .25s ease; }
+.page.active { display: flex; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Scrollable content zone */
+.scroll-zone {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-zone::-webkit-scrollbar { display: none; }
+
+/* ============================================================
+   SHARED COMPONENTS
+============================================================ */
+
+/* App header */
+.app-header {
+  padding: 14px 20px 16px;
+  background: var(--primary-dk);
+  flex-shrink: 0;
+  color: white;
+}
+.app-header.green  { background: var(--accent-dk); }
+.app-header.warm   { background: #C96A35; }
+.app-header.purple { background: #6A5BAA; }
+.app-header-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.app-header-title { font-size: 20px; font-weight: 800; }
+.app-header-sub   { font-size: 13px; opacity: .75; font-family: var(--font-body); }
+.hdr-icon-btn {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.18);
+  border: none; border-radius: 50%;
+  color: white; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .2s;
+}
+.hdr-icon-btn:hover { background: rgba(255,255,255,.3); }
+
+/* Back bar */
+.back-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 20px 14px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  color: var(--primary);
+}
+.back-bar-title { font-size: 17px; font-weight: 800; color: var(--text); }
+.back-bar-action {
+  margin-left: auto;
+  background: var(--primary); color: white;
+  border: none; border-radius: var(--radius-xs);
+  padding: 8px 16px; font-family: var(--font);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background .2s;
+}
+.back-bar-action:hover { background: var(--primary-dk); }
+.back-bar-action.danger { background: var(--danger); }
+.back-bar-action.green  { background: var(--accent-dk); }
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex; align-items: center;
+  padding: 8px 4px 20px;
+  background: white;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(0,0,0,.06);
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  border: none; background: none; cursor: pointer;
+  font-family: var(--font);
+  padding: 6px 2px;
+}
+.nav-item i { font-size: 20px; color: var(--text3); transition: color .2s, transform .2s; }
+.nav-item span { font-size: 10px; font-weight: 700; color: var(--text3); transition: color .2s; }
+.nav-item.active i, .nav-item.active span { color: var(--primary); }
+.nav-item.active i { transform: translateY(-2px); }
+.nav-item.active-green i, .nav-item.active-green span { color: var(--accent-dk); }
+.nav-item.active-warm i, .nav-item.active-warm span { color: #C96A35; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+.card + .card { margin-top: 10px; }
+
+/* Section label */
+.section-lbl {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text3); margin: 18px 0 8px 2px;
+}
+
+/* Pill badge */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 50px;
+  font-size: 11px; font-weight: 700;
+}
+.badge-blue   { background: var(--primary-lt); color: var(--primary-dk); }
+.badge-green  { background: var(--accent-lt);  color: var(--accent-dk); }
+.badge-warm   { background: var(--warm-lt);    color: #B05020; }
+.badge-red    { background: var(--danger-lt);  color: #A03030; }
+.badge-purple { background: var(--purple-lt);  color: #6A55A0; }
+
+/* Form elements */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text2); margin-bottom: 6px;
+}
+.form-input {
+  width: 100%; padding: 13px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 15px; color: var(--text);
+  background: var(--surface2); outline: none;
+  transition: border-color .2s, background .2s;
+}
+.form-input:focus { border-color: var(--primary); background: white; }
+.form-input.filled { border-color: var(--primary-md); background: white; }
+.form-select {
+  width: 100%; padding: 13px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 15px; color: var(--text);
+  background: var(--surface2); outline: none; cursor: pointer;
+}
+
+/* Primary button */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 15px;
+  border: none; border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 16px; font-weight: 800;
+  cursor: pointer; transition: all .2s; letter-spacing: .3px;
+}
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 14px rgba(74,144,164,.3); }
+.btn-primary:hover { background: var(--primary-dk); box-shadow: 0 6px 18px rgba(74,144,164,.4); }
+.btn-green { background: var(--accent); color: white; box-shadow: 0 4px 14px rgba(109,191,158,.3); }
+.btn-green:hover { background: var(--accent-dk); }
+.btn-outline {
+  background: transparent; color: var(--primary);
+  border: 2px solid var(--primary-md);
+}
+.btn-outline:hover { background: var(--primary-lt); }
+.btn-danger { background: var(--danger); color: white; }
+.btn + .btn { margin-top: 10px; }
+
+/* FAB */
+.fab {
+  position: absolute; bottom: 90px; right: 20px;
+  width: 54px; height: 54px; border-radius: 18px;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: white;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2);
+  transition: transform .15s;
+}
+.fab:hover { transform: scale(1.08); }
+.fab-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dk)); }
+.fab-green   { background: linear-gradient(135deg, var(--accent), var(--accent-dk)); }
+.fab-warm    { background: linear-gradient(135deg, var(--warm), #D07030); }
+
+/* Toggle */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.toggle-info .tgl-label { font-size: 14px; font-weight: 700; color: var(--text); }
+.toggle-info .tgl-sub   { font-size: 12px; color: var(--text3); font-family: var(--font-body); }
+.toggle-switch {
+  width: 46px; height: 27px; border-radius: 50px;
+  background: var(--primary); border: none; cursor: pointer;
+  position: relative; flex-shrink: 0; transition: background .2s;
+}
+.toggle-switch::after {
+  content: ''; position: absolute;
+  top: 3px; right: 3px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: white; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  transition: right .2s;
+}
+.toggle-switch.off { background: var(--border); }
+.toggle-switch.off::after { right: auto; left: 3px; }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+/* Member avatar */
+.m-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  font-size: 13px; font-weight: 800; color: white;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Choice grid */
+.choice-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.choice-item {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 12px 6px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  cursor: pointer; transition: all .2s;
+  background: var(--surface2);
+}
+.choice-item i { font-size: 20px; color: var(--text3); }
+.choice-item span { font-size: 11px; font-weight: 700; color: var(--text2); }
+.choice-item.selected { border-color: var(--primary); background: var(--primary-lt); }
+.choice-item.selected i, .choice-item.selected span { color: var(--primary-dk); }
+
+/* Priority buttons */
+.priority-row { display: flex; gap: 8px; }
+.pri-btn {
+  flex: 1; padding: 10px 6px; border-radius: var(--radius-xs);
+  border: 2px solid var(--border); background: var(--surface2);
+  font-family: var(--font); font-size: 12px; font-weight: 800;
+  cursor: pointer; text-align: center; transition: all .2s; color: var(--text2);
+}
+.pri-btn.sel-low    { border-color: var(--accent);  background: var(--accent-lt); color: var(--accent-dk); }
+.pri-btn.sel-mid    { border-color: var(--warn);    background: var(--warn-lt);   color: #A07000; }
+.pri-btn.sel-high   { border-color: var(--danger);  background: var(--danger-lt); color: #A03030; }
+
+/* Member tag selector */
+.member-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.m-tag {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 50px;
+  border: 2px solid var(--border);
+  font-size: 13px; font-weight: 700; color: var(--text2);
+  cursor: pointer; transition: all .2s;
+}
+.m-tag .dot { width: 10px; height: 10px; border-radius: 50%; }
+.m-tag.sel-sophie { border-color: var(--c-sophie); background: #FCEEF4; color: var(--c-sophie); }
+.m-tag.sel-karim  { border-color: var(--c-karim);  background: #EEF3FC; color: var(--c-karim); }
+.m-tag.sel-lina   { border-color: var(--c-lina);   background: #EEF8F5; color: var(--c-lina); }
+.m-tag.sel-theo   { border-color: var(--c-theo);   background: #FDF4EE; color: var(--c-theo); }
+
+/* Toast */
+.toast {
+  position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #1E2D3A; color: white;
+  padding: 11px 20px; border-radius: 50px;
+  font-size: 13px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all .3s; white-space: nowrap;
+  z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Error box */
+.error-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--danger-lt); border: 1.5px solid var(--danger);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  margin-bottom: 14px;
+}
+.error-box i { color: var(--danger); font-size: 18px; }
+.error-box span { font-size: 13px; font-weight: 700; color: #A03030; font-family: var(--font-body); }
+
+/* Step indicator */
+.steps { display: flex; gap: 0; margin-bottom: 20px; }
+.step {
+  flex: 1; text-align: center; position: relative;
+  font-size: 11px; font-weight: 700; color: var(--text3);
+}
+.step::before {
+  content: attr(data-n);
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--border); color: var(--text3);
+  font-size: 13px; font-weight: 800;
+  margin: 0 auto 6px;
+}
+.step.done::before  { background: var(--accent); color: white; content: '\f00c'; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 11px; }
+.step.active::before { background: var(--primary); color: white; }
+.step.active { color: var(--primary); }
+.step::after {
+  content: ''; position: absolute;
+  top: 14px; left: calc(50% + 14px);
+  width: calc(100% - 28px); height: 2px;
+  background: var(--border);
+}
+.step:last-child::after { display: none; }
+.step.done::after { background: var(--accent); }
+
+/* Consultation item */
+.consult-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; background: white;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: box-shadow .2s;
+}
+.consult-item:hover { box-shadow: var(--shadow); }
+.consult-icon {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.ci-blue   { background: var(--primary-lt); color: var(--primary-dk); }
+.ci-green  { background: var(--accent-lt);  color: var(--accent-dk); }
+.ci-warm   { background: var(--warm-lt);    color: #B05020; }
+.ci-purple { background: var(--purple-lt);  color: #6A55A0; }
+.consult-content { flex: 1; }
+.consult-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.consult-sub   { font-size: 12px; color: var(--text3); font-family: var(--font-body); margin-top: 2px; }
+.consult-arrow { color: var(--text3); font-size: 14px; }
+
+/* RDV event card */
+.rdv-card {
+  background: white; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 14px 16px; margin-bottom: 10px;
+  display: flex; align-items: flex-start; gap: 12px;
+  cursor: pointer; transition: box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.rdv-card:hover { box-shadow: var(--shadow); }
+.rdv-stripe {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px; border-radius: 4px 0 0 4px;
+}
+.rdv-time-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 46px; }
+.rdv-time { font-size: 13px; font-weight: 800; color: var(--text2); }
+.rdv-dur  { font-size: 10px; color: var(--text3); font-family: var(--font-body); }
+.rdv-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.rdv-meta  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Course item */
+.course-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; background: white;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  margin-bottom: 8px; cursor: pointer;
+}
+.checkbox {
+  width: 22px; height: 22px; border-radius: 7px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; background: var(--surface2);
+}
+.checkbox.checked { background: var(--accent); border-color: var(--accent); }
+.checkbox.checked i { color: white; font-size: 11px; }
+.course-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); font-family: var(--font-body); }
+.course-item.done .course-name { text-decoration: line-through; color: var(--text3); }
+.course-qty   { font-size: 12px; font-weight: 700; color: var(--text3); }
+
+/* Dashboard hub card */
+.hub-card {
+  display: flex; align-items: center; gap: 16px;
+  padding: 16px 18px; background: white;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  margin-bottom: 10px; cursor: pointer;
+  transition: all .2s; box-shadow: var(--shadow-sm);
+}
+.hub-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.hub-icon {
+  width: 48px; height: 48px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.hub-content { flex: 1; }
+.hub-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.hub-sub   { font-size: 12px; color: var(--text3); font-family: var(--font-body); margin-top: 2px; }
+.hub-arrow { color: var(--text3); font-size: 16px; }
+.hub-badge {
+  background: var(--danger); color: white;
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Profile avatar big */
+.profile-avatar-big {
+  width: 80px; height: 80px; border-radius: 50%;
+  font-size: 32px; font-weight: 900; color: white;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15);
+}
+
+/* Tâche item */
+.task-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; background: white;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.task-pill {
+  padding: 4px 10px; border-radius: 50px;
+  font-size: 11px; font-weight: 800;
+}
+
+/* Week strip */
+.week-strip { display: flex; gap: 5px; }
+.day-chip {
+  flex: 1; padding: 7px 3px;
+  background: rgba(255,255,255,.14); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer;
+}
+.day-chip.active { background: white; }
+.day-chip-name { font-size: 10px; font-weight: 800; color: rgba(255,255,255,.75); text-transform: uppercase; }
+.day-chip-num  { font-size: 15px; font-weight: 900; color: white; }
+.day-chip.active .day-chip-name { color: var(--primary); }
+.day-chip.active .day-chip-num  { color: var(--primary-dk); }
+
+/* ============================================================
+   PAGE 0 — ACCUEIL
+============================================================ */
+#page-accueil {
+  background: linear-gradient(160deg, var(--primary-dk) 0%, var(--primary) 45%, #7BBDCC 100%);
+}
+.accueil-bg1 {
+  position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: rgba(255,255,255,.06); pointer-events: none;
+}
+.accueil-bg2 {
+  position: absolute; top: 120px; left: -100px;
+  width: 240px; height: 240px; border-radius: 50%;
+  background: rgba(255,255,255,.04); pointer-events: none;
+}
+.accueil-top {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 20px 32px 0;
+}
+.accueil-logo {
+  width: 88px; height: 88px; border-radius: 28px;
+  background: white; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 12px 32px rgba(0,0,0,.18);
+  margin-bottom: 20px; font-size: 40px; color: var(--primary);
+}
+.accueil-logo i { font-size: 40px; color: var(--primary); }
+.accueil-title { font-size: 34px; font-weight: 900; color: white; margin-bottom: 8px; }
+.accueil-sub { font-size: 15px; color: rgba(255,255,255,.7); text-align: center; font-family: var(--font-body); line-height: 1.5; }
+.accueil-bottom {
+  background: white; border-radius: 36px 36px 0 0;
+  padding: 36px 28px 40px;
+}
+.accueil-bottom h2 { font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+.accueil-bottom p  { font-size: 14px; color: var(--text3); font-family: var(--font-body); margin-bottom: 28px; }
+
+/* ============================================================
+   PAGE 1 — CONNEXION
+============================================================ */
+#page-connexion { background: var(--bg); }
+.connexion-card {
+  background: white; border-radius: var(--radius);
+  padding: 24px 22px; margin: 20px 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   PAGE-DASHBOARD
+============================================================ */
+#page-dashboard { background: var(--bg); }
+.dashboard-header {
+  background: var(--primary-dk); color: white;
+  padding: 16px 20px 20px; flex-shrink: 0;
+}
+.dash-greeting { font-size: 14px; opacity: .8; font-family: var(--font-body); }
+.dash-name     { font-size: 24px; font-weight: 900; }
+.dash-chips { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; }
+.dash-chips::-webkit-scrollbar { display: none; }
+.dash-chip {
+  padding: 6px 14px; border-radius: 50px;
+  background: rgba(255,255,255,.16);
+  font-size: 12px; font-weight: 700; color: white;
+  white-space: nowrap; flex-shrink: 0;
+}
+.dash-chip.alert { background: rgba(224,112,112,.35); }
+
+/* ============================================================
+   PAGE-RDV-LIST
+============================================================ */
+#page-rdv-list { background: var(--bg); }
+
+/* ============================================================
+   PAGE-LISTES
+============================================================ */
+#page-listes { background: var(--bg); }
+
+/* ============================================================
+   PAGE-CONSULT
+============================================================ */
+#page-consult { background: var(--bg); }
+
+/* ============================================================
+   PAGE-PROFIL
+============================================================ */
+#page-profil { background: var(--bg); }
+
+/* Padding utility */
+.pad { padding: 16px 16px 0; }
+.pad-b { padding-bottom: 100px; }
+
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- ======================================================
+       TOAST GLOBAL
+  ====================================================== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ======================================================
+       PAGE 0 — ACCUEIL
+  ====================================================== -->
+  <section class="page active" id="page-accueil" style="position:relative;">
+    <div class="status-bar light" style="position:absolute;top:0;left:0;right:0;z-index:5;background:transparent;">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="accueil-bg1"></div>
+    <div class="accueil-bg2"></div>
+    <div class="accueil-top">
+      <div class="accueil-logo"><i class="fa-solid fa-house"></i></div>
+      <div class="accueil-title">FamPlan</div>
+      <div class="accueil-sub">Organisez la vie de famille<br>simplement, ensemble.</div>
+    </div>
+    <div class="accueil-bottom">
+      <h2>Bienvenue</h2>
+      <p>Gérez rendez-vous, menus et courses en famille.</p>
+      <button class="btn btn-primary" onclick="go('page-connexion')">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter
+      </button>
+      <button class="btn btn-outline" onclick="go('page-connexion', true)" style="margin-top:10px;">
+        <i class="fa-solid fa-user-plus"></i> Créer un compte
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 1 — CONNEXION
+  ====================================================== -->
+  <section class="page" id="page-connexion">
+    <div class="status-bar white-bg">
+      <span>09:41</span>
+      <div class="status-icons" style="color:var(--text)"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="back-bar">
+      <button class="back-btn" onclick="go('page-accueil')"><i class="fa-solid fa-chevron-left"></i> Accueil</button>
+      <span class="back-bar-title">Connexion</span>
+    </div>
+    <div class="scroll-zone pad pad-b">
+      <!-- Error box (hidden by default, shown on auth fail) -->
+      <div class="error-box" id="auth-error" style="display:none;margin-top:16px;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Identifiant ou mot de passe incorrect. Réessayez.</span>
+      </div>
+      <div class="connexion-card" style="margin:16px 0 0;">
+        <div style="text-align:center;margin-bottom:24px;">
+          <i class="fa-solid fa-circle-user" style="font-size:52px;color:var(--primary);"></i>
+          <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:8px;">Content de vous revoir</div>
+          <div style="font-size:13px;color:var(--text3);font-family:var(--font-body);">Famille Moreau</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Identifiant</label>
+          <div style="position:relative;">
+            <input class="form-input filled" id="login-user" type="text" value="anais.moreau" placeholder="Votre identifiant">
+            <i class="fa-solid fa-user" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <div style="position:relative;">
+            <input class="form-input filled" id="login-pwd" type="password" value="password" placeholder="Mot de passe">
+            <i class="fa-solid fa-eye" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);cursor:pointer;"></i>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:18px;">
+          <span style="font-size:13px;font-weight:700;color:var(--primary);cursor:pointer;">Mot de passe oublié ?</span>
+        </div>
+        <button class="btn btn-primary" onclick="tryLogin()">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter
+        </button>
+      </div>
+      <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--text3);font-family:var(--font-body);">
+        Pas encore de compte ?
+        <span style="color:var(--primary);font-weight:700;cursor:pointer;">Créer un compte</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 2 — TABLEAU DE BORD (HUB)
+  ====================================================== -->
+  <section class="page" id="page-dashboard">
+    <div class="status-bar">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="dashboard-header">
+      <div class="app-header-row">
+        <div>
+          <div class="dash-greeting">Bonjour,</div>
+          <div class="dash-name">Anaïs <i class="fa-solid fa-star" style="font-size:18px;"></i></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="hdr-icon-btn"><i class="fa-solid fa-bell"></i></button>
+          <button class="hdr-icon-btn" onclick="go('page-profil')"><i class="fa-solid fa-circle-user"></i></button>
+        </div>
+      </div>
+      <div class="dash-chips">
+        <span class="dash-chip"><i class="fa-solid fa-calendar-check"></i> 3 RDV cette semaine</span>
+        <span class="dash-chip alert"><i class="fa-solid fa-cart-shopping"></i> 7 courses restantes</span>
+        <span class="dash-chip"><i class="fa-solid fa-utensils"></i> Menu prévu ce soir</span>
+      </div>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+      <div class="section-lbl">Modules</div>
+
+      <div class="hub-card" onclick="go('page-rdv-list')">
+        <div class="hub-icon" style="background:var(--primary-lt);">
+          <i class="fa-solid fa-calendar-days" style="color:var(--primary-dk);"></i>
+        </div>
+        <div class="hub-content">
+          <div class="hub-title">Gestion des RDV</div>
+          <div class="hub-sub">Ajouter, modifier, supprimer</div>
+        </div>
+        <span class="hub-badge">3</span>
+        <i class="fa-solid fa-chevron-right hub-arrow"></i>
+      </div>
+
+      <div class="hub-card" onclick="go('page-listes')">
+        <div class="hub-icon" style="background:var(--accent-lt);">
+          <i class="fa-solid fa-cart-shopping" style="color:var(--accent-dk);"></i>
+        </div>
+        <div class="hub-content">
+          <div class="hub-title">Listes &amp; Tâches</div>
+          <div class="hub-sub">Courses, attribution des tâches</div>
+        </div>
+        <span class="hub-badge" style="background:var(--accent-dk);">7</span>
+        <i class="fa-solid fa-chevron-right hub-arrow"></i>
+      </div>
+
+      <div class="hub-card" onclick="go('page-consult')">
+        <div class="hub-icon" style="background:var(--purple-lt);">
+          <i class="fa-solid fa-eye" style="color:var(--purple);"></i>
+        </div>
+        <div class="hub-content">
+          <div class="hub-title">Consultation</div>
+          <div class="hub-sub">Vue chronologique complète</div>
+        </div>
+        <i class="fa-solid fa-chevron-right hub-arrow"></i>
+      </div>
+
+      <div class="hub-card" onclick="go('page-profil')">
+        <div class="hub-icon" style="background:var(--warm-lt);">
+          <i class="fa-solid fa-user-gear" style="color:var(--warm);"></i>
+        </div>
+        <div class="hub-content">
+          <div class="hub-title">Profil &amp; Famille</div>
+          <div class="hub-sub">Gérer les membres, demander un changement</div>
+        </div>
+        <i class="fa-solid fa-chevron-right hub-arrow"></i>
+      </div>
+
+      <div class="divider" style="margin:16px 0;"></div>
+
+      <div class="hub-card" onclick="logout()" style="border-color:var(--danger-lt);">
+        <div class="hub-icon" style="background:var(--danger-lt);">
+          <i class="fa-solid fa-arrow-right-from-bracket" style="color:var(--danger);"></i>
+        </div>
+        <div class="hub-content">
+          <div class="hub-title" style="color:var(--danger);">Déconnexion</div>
+          <div class="hub-sub">Revenir à l'écran d'accueil</div>
+        </div>
+        <i class="fa-solid fa-chevron-right hub-arrow"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 3 — GESTION RDV (liste)
+  ====================================================== -->
+  <section class="page" id="page-rdv-list">
+    <div class="status-bar">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="app-header">
+      <div class="app-header-row">
+        <div>
+          <button class="back-btn" style="color:rgba(255,255,255,.85);font-size:13px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;margin-bottom:4px;" onclick="go('page-dashboard')">
+            <i class="fa-solid fa-chevron-left"></i> Tableau de bord
+          </button>
+          <div class="app-header-title">Gestion des RDV</div>
+        </div>
+        <button class="hdr-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+      <div class="week-strip" style="margin-top:12px;">
+        <div class="day-chip"><span class="day-chip-name">Lun</span><span class="day-chip-num">2</span></div>
+        <div class="day-chip"><span class="day-chip-name">Mar</span><span class="day-chip-num">3</span></div>
+        <div class="day-chip active"><span class="day-chip-name">Mer</span><span class="day-chip-num">4</span></div>
+        <div class="day-chip"><span class="day-chip-name">Jeu</span><span class="day-chip-num">5</span></div>
+        <div class="day-chip"><span class="day-chip-name">Ven</span><span class="day-chip-num">6</span></div>
+        <div class="day-chip"><span class="day-chip-name">Sam</span><span class="day-chip-num">7</span></div>
+        <div class="day-chip"><span class="day-chip-name">Dim</span><span class="day-chip-num">8</span></div>
+      </div>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+      <div class="section-lbl">Mercredi 4 juin — Matin</div>
+
+      <div class="rdv-card" onclick="go('page-rdv-detail')">
+        <div class="rdv-stripe" style="background:var(--c-sophie);"></div>
+        <div style="padding-left:8px;"></div>
+        <div class="rdv-time-col"><span class="rdv-time">09h00</span><span class="rdv-dur">1h</span></div>
+        <div style="flex:1;">
+          <div class="rdv-title">Médecin — Théo</div>
+          <div class="rdv-meta">
+            <span class="badge badge-blue"><i class="fa-solid fa-stethoscope"></i> Médecin</span>
+            <div style="display:flex;gap:-2px;">
+              <div class="m-avatar" style="background:var(--c-sophie);font-size:11px;width:22px;height:22px;">S</div>
+              <div class="m-avatar" style="background:var(--c-theo);font-size:11px;width:22px;height:22px;margin-left:-4px;">T</div>
+            </div>
+          </div>
+        </div>
+        <i class="fa-solid fa-bell" style="color:var(--primary);font-size:14px;"></i>
+      </div>
+
+      <div class="rdv-card" onclick="go('page-rdv-detail')">
+        <div class="rdv-stripe" style="background:var(--c-lina);"></div>
+        <div style="padding-left:8px;"></div>
+        <div class="rdv-time-col"><span class="rdv-time">10h30</span><span class="rdv-dur">2h</span></div>
+        <div style="flex:1;">
+          <div class="rdv-title">TD Informatique</div>
+          <div class="rdv-meta">
+            <span class="badge badge-purple"><i class="fa-solid fa-book"></i> Scolaire</span>
+            <div class="m-avatar" style="background:var(--c-lina);font-size:11px;width:22px;height:22px;">L</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-lbl">Après-midi</div>
+
+      <div class="rdv-card" onclick="go('page-rdv-detail')">
+        <div class="rdv-stripe" style="background:var(--c-karim);"></div>
+        <div style="padding-left:8px;"></div>
+        <div class="rdv-time-col"><span class="rdv-time">18h30</span><span class="rdv-dur">1h30</span></div>
+        <div style="flex:1;">
+          <div class="rdv-title">Repas en famille</div>
+          <div class="rdv-meta">
+            <span class="badge badge-green"><i class="fa-solid fa-users"></i> Famille</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab fab-primary" onclick="go('page-rdv-add')">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="go('page-rdv-list')">
+        <i class="fa-solid fa-calendar-days"></i><span>Planning</span>
+      </button>
+      <button class="nav-item" onclick="go('page-listes')">
+        <i class="fa-solid fa-cart-shopping"></i><span>Courses</span>
+      </button>
+      <button class="nav-item" onclick="go('page-consult')">
+        <i class="fa-solid fa-eye"></i><span>Consulter</span>
+      </button>
+      <button class="nav-item" onclick="go('page-profil')">
+        <i class="fa-solid fa-circle-user"></i><span>Profil</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 4 — AJOUT RDV
+  ====================================================== -->
+  <section class="page" id="page-rdv-add">
+    <div class="status-bar white-bg">
+      <span>09:41</span>
+      <div class="status-icons" style="color:var(--text);"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="back-bar">
+      <button class="back-btn" onclick="go('page-rdv-list')"><i class="fa-solid fa-chevron-left"></i> Retour</button>
+      <span class="back-bar-title">Nouveau RDV</span>
+      <button class="back-bar-action green" onclick="saveRdv()">Enregistrer</button>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+
+      <!-- Steps -->
+      <div class="steps" style="margin-top:16px;">
+        <div class="step done" data-n="1">Infos</div>
+        <div class="step active" data-n="2">Options</div>
+        <div class="step" data-n="3">Valider</div>
+      </div>
+
+      <!-- Infos -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">Informations</div>
+        <div class="form-group">
+          <label class="form-label">Titre du rendez-vous</label>
+          <input class="form-input filled" type="text" value="Médecin généraliste">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Lieu (optionnel)</label>
+          <input class="form-input" type="text" placeholder="Cabinet, adresse…">
+        </div>
+      </div>
+
+      <!-- Date & heure -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">Date &amp; Heure</div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:1;margin-bottom:0;">
+            <label class="form-label">Début</label>
+            <input class="form-input filled" type="text" value="09:00">
+          </div>
+          <div class="form-group" style="flex:1;margin-bottom:0;">
+            <label class="form-label">Fin</label>
+            <input class="form-input filled" type="text" value="10:00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Catégorie (sous-module options) -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">
+          <i class="fa-solid fa-tag"></i> Catégorie
+        </div>
+        <div class="choice-grid">
+          <div class="choice-item selected"><i class="fa-solid fa-stethoscope"></i><span>Médecin</span></div>
+          <div class="choice-item"><i class="fa-solid fa-book"></i><span>Scolaire</span></div>
+          <div class="choice-item"><i class="fa-solid fa-football"></i><span>Sport</span></div>
+          <div class="choice-item"><i class="fa-solid fa-users"></i><span>Famille</span></div>
+          <div class="choice-item"><i class="fa-solid fa-briefcase"></i><span>Travail</span></div>
+          <div class="choice-item"><i class="fa-solid fa-star"></i><span>Loisir</span></div>
+        </div>
+      </div>
+
+      <!-- Priorité (sous-module options) -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">
+          <i class="fa-solid fa-flag"></i> Priorité
+        </div>
+        <div class="priority-row">
+          <button class="pri-btn">Faible</button>
+          <button class="pri-btn sel-mid">Normale</button>
+          <button class="pri-btn">Haute</button>
+        </div>
+      </div>
+
+      <!-- Membres -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">
+          <i class="fa-solid fa-users"></i> Membres concernés
+        </div>
+        <div class="member-tags">
+          <div class="m-tag sel-sophie"><span class="dot" style="background:var(--c-sophie);"></span>Anaïs</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-karim);"></span>Olivier</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-lina);"></span>Lina</div>
+          <div class="m-tag sel-theo"><span class="dot" style="background:var(--c-theo);"></span>Théo</div>
+        </div>
+      </div>
+
+      <!-- Rappel (sous-module options) -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;">
+          <i class="fa-solid fa-bell"></i> Rappel
+        </div>
+        <select class="form-select" style="border-color:var(--primary-md);color:var(--primary-dk);font-weight:700;background:var(--primary-lt);">
+          <option>1 heure avant</option>
+          <option>15 minutes avant</option>
+          <option>1 jour avant</option>
+          <option>Pas de rappel</option>
+        </select>
+        <div class="divider"></div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tgl-label">RDV récurrent</div>
+            <div class="tgl-sub">Répéter chaque semaine</div>
+          </div>
+          <button class="toggle-switch off" onclick="this.classList.toggle('off')"></button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveRdv()">
+        <i class="fa-solid fa-check"></i> Valider le rendez-vous
+      </button>
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="go('page-rdv-list')">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 5 — DÉTAIL / MODIFIER RDV
+  ====================================================== -->
+  <section class="page" id="page-rdv-detail">
+    <div class="status-bar white-bg">
+      <span>09:41</span>
+      <div class="status-icons" style="color:var(--text);"><i class="fa fa-wifi"></i></div>
+    </div>
+    <div class="back-bar">
+      <button class="back-btn" onclick="go('page-rdv-list')"><i class="fa-solid fa-chevron-left"></i> Retour</button>
+      <span class="back-bar-title">Détail RDV</span>
+      <button class="back-bar-action" onclick="go('page-rdv-add')">Modifier</button>
+    </div>
+    <div class="scroll-zone pad pad-b">
+      <div style="background: linear-gradient(135deg, var(--primary-lt), white); border-radius:var(--radius); padding:20px; margin-top:16px; border:1px solid var(--primary-md); text-align:center;">
+        <div style="width:60px;height:60px;background:var(--primary-lt);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+          <i class="fa-solid fa-stethoscope" style="font-size:26px;color:var(--primary-dk);"></i>
+        </div>
+        <div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:4px;">Médecin — Théo</div>
+        <div style="font-size:14px;color:var(--text3);font-family:var(--font-body);">Mercredi 4 juin · 09h00 – 10h00</div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <span class="badge badge-blue"><i class="fa-solid fa-stethoscope"></i> Médecin</span>
+          <span class="badge badge-warm"><i class="fa-solid fa-flag"></i> Normale</span>
+          <span class="badge badge-green"><i class="fa-solid fa-bell"></i> 1h avant</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:12px;">Membres</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="m-avatar" style="background:var(--c-sophie);">S</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);">Anaïs</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Organisatrice</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="m-avatar" style="background:var(--c-theo);">T</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);">Théo</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Participant</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-outline" onclick="go('page-rdv-add')">
+          <i class="fa-solid fa-pen"></i> Modifier ce RDV
+        </button>
+        <button class="btn btn-danger" style="margin-top:10px;" onclick="deleteRdv()">
+          <i class="fa-solid fa-trash"></i> Supprimer ce RDV
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 6 — LISTES & TÂCHES
+  ====================================================== -->
+  <section class="page" id="page-listes">
+    <div class="status-bar green">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="app-header green">
+      <div class="app-header-row">
+        <div>
+          <button class="back-btn" style="color:rgba(255,255,255,.8);font-size:13px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;margin-bottom:4px;" onclick="go('page-dashboard')">
+            <i class="fa-solid fa-chevron-left"></i> Tableau de bord
+          </button>
+          <div class="app-header-title">Listes &amp; Tâches</div>
+        </div>
+        <button class="hdr-icon-btn"><i class="fa-solid fa-sliders"></i></button>
+      </div>
+    </div>
+
+    <div style="padding:10px 16px 6px;flex-shrink:0;background:white;border-bottom:1px solid var(--border);">
+      <div style="display:flex;gap:8px;overflow-x:auto;">
+        <button class="filter-chip active-green" style="padding:7px 16px;border-radius:50px;border:none;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;background:var(--accent-dk);color:white;">Mes articles</button>
+        <button style="padding:7px 16px;border-radius:50px;border:1px solid var(--border);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;background:white;color:var(--text2);">Tout voir</button>
+        <button style="padding:7px 16px;border-radius:50px;border:1px solid var(--border);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;background:white;color:var(--text2);">Tâches</button>
+      </div>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+
+      <!-- Tâches assignées -->
+      <div class="section-lbl"><i class="fa-solid fa-check-double"></i> Tâches assignées</div>
+      <div class="task-item">
+        <div class="m-avatar" style="background:var(--c-karim);">K</div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:700;color:var(--text);font-family:var(--font-body);">Acheter les courses</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Olivier · Aujourd'hui 14h</div>
+        </div>
+        <span class="task-pill" style="background:var(--warn-lt);color:#A07000;">En cours</span>
+      </div>
+      <div class="task-item">
+        <div class="m-avatar" style="background:var(--c-lina);">L</div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:700;color:var(--text);font-family:var(--font-body);">Récupérer Théo</div>
+          <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Lina · Mercredi 17h</div>
+        </div>
+        <span class="task-pill" style="background:var(--primary-lt);color:var(--primary-dk);">À faire</span>
+      </div>
+
+      <!-- Liste de courses -->
+      <div class="section-lbl" style="margin-top:6px;"><i class="fa-solid fa-cart-shopping"></i> Liste de courses <span style="font-weight:400;text-transform:none;font-size:12px;">(7 restants)</span></div>
+
+      <div class="course-item">
+        <div class="checkbox"><i class="fa-solid fa-check" style="display:none;"></i></div>
+        <span class="course-name">Lait demi-écrémé</span>
+        <span class="course-qty">× 2</span>
+        <div class="m-avatar" style="background:var(--c-karim);width:26px;height:26px;font-size:11px;">K</div>
+      </div>
+      <div class="course-item">
+        <div class="checkbox"><i class="fa-solid fa-check" style="display:none;"></i></div>
+        <span class="course-name">Pain de mie complet</span>
+        <span class="course-qty">× 1</span>
+        <div class="m-avatar" style="background:var(--c-karim);width:26px;height:26px;font-size:11px;">K</div>
+      </div>
+      <div class="course-item">
+        <div class="checkbox"><i class="fa-solid fa-check" style="display:none;"></i></div>
+        <span class="course-name">Pâtes spaghetti</span>
+        <span class="course-qty">× 3</span>
+        <div class="m-avatar" style="background:var(--c-sophie);width:26px;height:26px;font-size:11px;">S</div>
+      </div>
+      <div class="course-item done">
+        <div class="checkbox checked"><i class="fa-solid fa-check"></i></div>
+        <span class="course-name">Yaourts nature</span>
+        <span class="course-qty">× 8</span>
+        <div class="m-avatar" style="background:var(--c-karim);width:26px;height:26px;font-size:11px;opacity:.5;">K</div>
+      </div>
+      <div class="course-item done">
+        <div class="checkbox checked"><i class="fa-solid fa-check"></i></div>
+        <span class="course-name">Jus d'orange</span>
+        <span class="course-qty">× 2</span>
+        <div class="m-avatar" style="background:var(--c-karim);width:26px;height:26px;font-size:11px;opacity:.5;">K</div>
+      </div>
+
+      <!-- Attribuer -->
+      <div style="margin-top:14px;">
+        <button class="btn btn-green" onclick="go('page-attribution')">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i> Attribuer les tâches
+        </button>
+      </div>
+    </div>
+
+    <button class="fab fab-green" onclick="showToast('Nouvel article ajouté !')">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('page-rdv-list')">
+        <i class="fa-solid fa-calendar-days"></i><span>Planning</span>
+      </button>
+      <button class="nav-item active-green" style="">
+        <i class="fa-solid fa-cart-shopping" style="color:var(--accent-dk);transform:translateY(-2px);"></i>
+        <span style="color:var(--accent-dk);">Courses</span>
+      </button>
+      <button class="nav-item" onclick="go('page-consult')">
+        <i class="fa-solid fa-eye"></i><span>Consulter</span>
+      </button>
+      <button class="nav-item" onclick="go('page-profil')">
+        <i class="fa-solid fa-circle-user"></i><span>Profil</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 7 — ATTRIBUTION DES TÂCHES
+  ====================================================== -->
+  <section class="page" id="page-attribution">
+    <div class="status-bar green">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i></div>
+    </div>
+    <div class="back-bar">
+      <button class="back-btn" onclick="go('page-listes')"><i class="fa-solid fa-chevron-left"></i> Retour</button>
+      <span class="back-bar-title">Attribution des tâches</span>
+      <button class="back-bar-action green" onclick="saveAttrib()">Valider</button>
+    </div>
+    <div class="scroll-zone pad pad-b">
+      <div style="background:var(--accent-lt);border-radius:var(--radius-sm);padding:12px 14px;margin-top:16px;margin-bottom:4px;display:flex;gap:10px;align-items:flex-start;">
+        <i class="fa-solid fa-circle-info" style="color:var(--accent-dk);margin-top:2px;"></i>
+        <span style="font-size:13px;color:var(--accent-dk);font-family:var(--font-body);">Assignez chaque article à un membre de la famille.</span>
+      </div>
+
+      <div class="section-lbl">Articles à attribuer</div>
+
+      <!-- Item 1 -->
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:15px;font-weight:700;color:var(--text);">Lait demi-écrémé <span style="color:var(--text3);font-weight:500;">× 2</span></span>
+        </div>
+        <div class="member-tags">
+          <div class="m-tag sel-karim"><span class="dot" style="background:var(--c-karim);"></span>Olivier</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-sophie);"></span>Anaïs</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-lina);"></span>Lina</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:15px;font-weight:700;color:var(--text);">Pain de mie <span style="color:var(--text3);font-weight:500;">× 1</span></span>
+        </div>
+        <div class="member-tags">
+          <div class="m-tag"><span class="dot" style="background:var(--c-karim);"></span>Olivier</div>
+          <div class="m-tag sel-sophie"><span class="dot" style="background:var(--c-sophie);"></span>Anaïs</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-lina);"></span>Lina</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:15px;font-weight:700;color:var(--text);">Pâtes spaghetti <span style="color:var(--text3);font-weight:500;">× 3</span></span>
+        </div>
+        <div class="member-tags">
+          <div class="m-tag"><span class="dot" style="background:var(--c-karim);"></span>Olivier</div>
+          <div class="m-tag"><span class="dot" style="background:var(--c-sophie);"></span>Anaïs</div>
+          <div class="m-tag sel-lina"><span class="dot" style="background:var(--c-lina);"></span>Lina</div>
+        </div>
+      </div>
+
+      <button class="btn btn-green" onclick="saveAttrib()">
+        <i class="fa-solid fa-check"></i> Confirmer les attributions
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 8 — CONSULTATION
+  ====================================================== -->
+  <section class="page" id="page-consult">
+    <div class="status-bar" style="background:#6A5BAA;">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="app-header purple">
+      <div class="app-header-row">
+        <div>
+          <button class="back-btn" style="color:rgba(255,255,255,.8);font-size:13px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;margin-bottom:4px;" onclick="go('page-dashboard')">
+            <i class="fa-solid fa-chevron-left"></i> Tableau de bord
+          </button>
+          <div class="app-header-title">Consultation</div>
+        </div>
+        <button class="hdr-icon-btn"><i class="fa-solid fa-filter"></i></button>
+      </div>
+      <div class="app-header-sub">Vue chronologique complète</div>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+
+      <div class="section-lbl"><i class="fa-solid fa-check-double"></i> 1. Tâches assignées</div>
+      <div class="consult-item" onclick="go('page-listes')">
+        <div class="consult-icon ci-green"><i class="fa-solid fa-check-double"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Récupérer Théo</div>
+          <div class="consult-sub">Lina · Mercredi 17h</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+      <div class="consult-item" onclick="go('page-listes')">
+        <div class="consult-icon ci-green"><i class="fa-solid fa-check-double"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Acheter les courses</div>
+          <div class="consult-sub">Olivier · Aujourd'hui 14h</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+
+      <div class="section-lbl" style="margin-top:6px;"><i class="fa-solid fa-cart-shopping"></i> 2. Liste de course</div>
+      <div class="consult-item" onclick="go('page-listes')">
+        <div class="consult-icon ci-blue"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Liste de la semaine</div>
+          <div class="consult-sub">7 articles restants · 2 déjà achetés</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+
+      <div class="section-lbl" style="margin-top:6px;"><i class="fa-solid fa-calendar-days"></i> 3. Rendez-vous</div>
+      <div class="consult-item" onclick="go('page-rdv-detail')">
+        <div class="consult-icon ci-blue"><i class="fa-solid fa-stethoscope"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Médecin — Théo</div>
+          <div class="consult-sub">Mercredi · 09h00 – 10h00</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+      <div class="consult-item" onclick="go('page-rdv-detail')">
+        <div class="consult-icon ci-purple"><i class="fa-solid fa-book"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">TD Informatique — Lina</div>
+          <div class="consult-sub">Mercredi · 10h30 – 12h30</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+
+      <div class="section-lbl" style="margin-top:6px;"><i class="fa-solid fa-utensils"></i> 4. Menus</div>
+      <div class="consult-item">
+        <div class="consult-icon ci-warm"><i class="fa-solid fa-utensils"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Midi — Salade de pâtes</div>
+          <div class="consult-sub">20 min · Rapide · Fait maison</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+      <div class="consult-item">
+        <div class="consult-icon ci-warm"><i class="fa-solid fa-utensils"></i></div>
+        <div class="consult-content">
+          <div class="consult-title">Soir — Ratatouille &amp; riz</div>
+          <div class="consult-sub">45 min · Végétarien</div>
+        </div>
+        <i class="fa-solid fa-chevron-right consult-arrow"></i>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('page-rdv-list')">
+        <i class="fa-solid fa-calendar-days"></i><span>Planning</span>
+      </button>
+      <button class="nav-item" onclick="go('page-listes')">
+        <i class="fa-solid fa-cart-shopping"></i><span>Courses</span>
+      </button>
+      <button class="nav-item active" style="">
+        <i class="fa-solid fa-eye" style="color:var(--purple);transform:translateY(-2px);"></i>
+        <span style="color:var(--purple);">Consulter</span>
+      </button>
+      <button class="nav-item" onclick="go('page-profil')">
+        <i class="fa-solid fa-circle-user"></i><span>Profil</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 9 — PROFIL & FAMILLE
+  ====================================================== -->
+  <section class="page" id="page-profil">
+    <div class="status-bar warm">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>
+    </div>
+    <div class="app-header warm">
+      <div class="app-header-row">
+        <div>
+          <button class="back-btn" style="color:rgba(255,255,255,.8);font-size:13px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;margin-bottom:4px;" onclick="go('page-dashboard')">
+            <i class="fa-solid fa-chevron-left"></i> Tableau de bord
+          </button>
+          <div class="app-header-title">Profil &amp; Famille</div>
+        </div>
+        <button class="hdr-icon-btn"><i class="fa-solid fa-pen"></i></button>
+      </div>
+    </div>
+
+    <div class="scroll-zone pad pad-b">
+      <!-- Profile card -->
+      <div class="card" style="margin-top:16px;text-align:center;">
+        <div class="profile-avatar-big" style="background:var(--c-sophie);">S</div>
+        <div style="font-size:20px;font-weight:900;color:var(--text);">Anaïs Moreau</div>
+        <div style="font-size:13px;color:var(--text3);font-family:var(--font-body);margin-top:3px;">Infirmière · Marseille</div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
+          <span class="badge badge-blue"><i class="fa-solid fa-crown"></i> Administratrice</span>
+          <span class="badge badge-green"><i class="fa-solid fa-check"></i> Connectée</span>
+        </div>
+      </div>
+
+      <!-- Membres famille -->
+      <div class="section-lbl">Membres de la famille</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+          <div class="m-avatar" style="background:var(--c-sophie);width:40px;height:40px;">S</div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text);">Anaïs</div><div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Admin · Infirmière</div></div>
+          <span class="badge badge-green">Vous</span>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+          <div class="m-avatar" style="background:var(--c-karim);width:40px;height:40px;">K</div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text);">Olivier</div><div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Chauffeur-livreur</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3);font-size:14px;"></i>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+          <div class="m-avatar" style="background:var(--c-lina);width:40px;height:40px;">L</div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text);">Lina</div><div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Étudiante</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3);font-size:14px;"></i>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+          <div class="m-avatar" style="background:var(--c-theo);width:40px;height:40px;">T</div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text);">Théo</div><div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Enfant</div></div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3);font-size:14px;"></i>
+        </div>
+      </div>
+
+      <!-- Demande changement -->
+      <div class="section-lbl">Actions</div>
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="go('page-demande')">
+          <div style="width:44px;height:44px;border-radius:14px;background:var(--warn-lt);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
+            <i class="fa-solid fa-arrows-rotate" style="color:var(--warm);"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:15px;font-weight:800;color:var(--text);">Demander un changement de planning</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Proposer une modification à la famille</div>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color:var(--text3);"></i>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" onclick="logout()">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+      </button>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('page-rdv-list')">
+        <i class="fa-solid fa-calendar-days"></i><span>Planning</span>
+      </button>
+      <button class="nav-item" onclick="go('page-listes')">
+        <i class="fa-solid fa-cart-shopping"></i><span>Courses</span>
+      </button>
+      <button class="nav-item" onclick="go('page-consult')">
+        <i class="fa-solid fa-eye"></i><span>Consulter</span>
+      </button>
+      <button class="nav-item active-warm" style="">
+        <i class="fa-solid fa-circle-user" style="color:#C96A35;transform:translateY(-2px);"></i>
+        <span style="color:#C96A35;">Profil</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       PAGE 10 — DEMANDE CHANGEMENT
+  ====================================================== -->
+  <section class="page" id="page-demande">
+    <div class="status-bar warm">
+      <span>09:41</span>
+      <div class="status-icons"><i class="fa fa-wifi"></i></div>
+    </div>
+    <div class="back-bar">
+      <button class="back-btn" onclick="go('page-profil')"><i class="fa-solid fa-chevron-left"></i> Profil</button>
+      <span class="back-bar-title">Demande de changement</span>
+    </div>
+    <div class="scroll-zone pad pad-b">
+      <div style="background:var(--warn-lt);border-radius:var(--radius-sm);padding:14px 16px;margin-top:16px;display:flex;gap:10px;align-items:flex-start;">
+        <i class="fa-solid fa-circle-info" style="color:var(--warm);margin-top:2px;flex-shrink:0;"></i>
+        <span style="font-size:13px;color:#A07000;font-family:var(--font-body);line-height:1.5;">Votre demande sera envoyée à Anaïs (administratrice). Elle pourra l'accepter ou la refuser.</span>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="form-group">
+          <label class="form-label">RDV concerné</label>
+          <select class="form-select">
+            <option>Médecin — Théo (Mercredi 09h)</option>
+            <option>TD Informatique — Lina (Mercredi 10h30)</option>
+            <option>Repas en famille (Mercredi 18h30)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nouveau créneau souhaité</label>
+          <input class="form-input" type="text" placeholder="Ex : Jeudi 10h00">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Motif de la demande</label>
+          <textarea class="form-input" rows="4" placeholder="Expliquez pourquoi vous souhaitez ce changement…" style="resize:none;line-height:1.5;"></textarea>
+        </div>
+      </div>
+
+      <!-- Statut demande -->
+      <div class="card" style="margin-top:12px;">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:12px;">Demandes en cours</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:13px;background:var(--warn-lt);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fa-solid fa-clock" style="color:var(--warm);font-size:18px;"></i>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:var(--text);">TD Informatique</div>
+            <div style="font-size:12px;color:var(--text3);font-family:var(--font-body);">Envoyée hier · En attente</div>
+          </div>
+          <span class="badge badge-warm"><i class="fa-solid fa-hourglass"></i> En attente</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="sendDemande()">
+        <i class="fa-solid fa-paper-plane"></i> Envoyer la demande
+      </button>
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="go('page-profil')">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+    </div>
+  </section>
+
+</div><!-- /phone-shell -->
+
+<script>
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function go(pageId, isRegister) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.getElementById('auth-error').style.display = 'none';
+
+  // reset scroll
+  const zone = document.querySelector('#' + pageId + ' .scroll-zone');
+  if (zone) zone.scrollTop = 0;
+}
+
+/* ============================================================
+   AUTH
+============================================================ */
+function tryLogin() {
+  const user = document.getElementById('login-user').value;
+  const pwd  = document.getElementById('login-pwd').value;
+  // Simulate: only "anais.moreau" / "password" works
+  if (user === 'anais.moreau' && pwd === 'password') {
+    go('page-dashboard');
+  } else {
+    document.getElementById('auth-error').style.display = 'flex';
+  }
+}
+
+function logout() {
+  showToast('Déconnexion réussie');
+  setTimeout(() => go('page-accueil'), 900);
+}
+
+/* ============================================================
+   RDV
+============================================================ */
+function saveRdv() {
+  showToast('Rendez-vous enregistré !');
+  setTimeout(() => go('page-rdv-list'), 900);
+}
+
+function deleteRdv() {
+  showToast('RDV supprimé');
+  setTimeout(() => go('page-rdv-list'), 900);
+}
+
+/* ============================================================
+   LISTES
+============================================================ */
+function saveAttrib() {
+  showToast('Attributions enregistrées !');
+  setTimeout(() => go('page-listes'), 900);
+}
+
+/* ============================================================
+   DEMANDE
+============================================================ */
+function sendDemande() {
+  showToast('Demande envoyée à Anaïs !');
+  setTimeout(() => go('page-profil'), 1000);
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   INTERACTIVE — checkboxes, choices, priority, member tags
+============================================================ */
+document.addEventListener('click', function(e) {
+  // Checkbox toggle
+  const ci = e.target.closest('.course-item');
+  if (ci) {
+    const cb = ci.querySelector('.checkbox');
+    const ic = cb.querySelector('i');
+    const checked = cb.classList.toggle('checked');
+    if (ic) ic.style.display = checked ? '' : 'none';
+    ci.classList.toggle('done', checked);
+    return;
+  }
+
+  // Choice item (category)
+  const choice = e.target.closest('.choice-item');
+  if (choice) {
+    choice.closest('.choice-grid').querySelectorAll('.choice-item').forEach(c => c.classList.remove('selected'));
+    choice.classList.add('selected');
+    return;
+  }
+
+  // Priority
+  const pri = e.target.closest('.pri-btn');
+  if (pri) {
+    pri.closest('.priority-row').querySelectorAll('.pri-btn').forEach(b => {
+      b.classList.remove('sel-low','sel-mid','sel-high');
+    });
+    const txt = pri.textContent.trim();
+    if (txt === 'Faible') pri.classList.add('sel-low');
+    else if (txt === 'Haute') pri.classList.add('sel-high');
+    else pri.classList.add('sel-mid');
+    return;
+  }
+
+  // Member tag
+  const tag = e.target.closest('.m-tag');
+  if (tag) {
+    const cls = ['sel-sophie','sel-karim','sel-lina','sel-theo'];
+    const hasSel = cls.some(c => tag.classList.contains(c));
+    if (hasSel) {
+      cls.forEach(c => tag.classList.remove(c));
+    } else {
+      const name = tag.textContent.trim().toLowerCase();
+      if (name.includes('sophie')) tag.classList.add('sel-sophie');
+      else if (name.includes('karim')) tag.classList.add('sel-karim');
+      else if (name.includes('lina'))  tag.classList.add('sel-lina');
+      else if (name.includes('théo') || name.includes('theo')) tag.classList.add('sel-theo');
+    }
+    return;
+  }
+
+  // Day chip
+  const dc = e.target.closest('.day-chip');
+  if (dc) {
+    dc.closest('.week-strip').querySelectorAll('.day-chip').forEach(d => d.classList.remove('active'));
+    dc.classList.add('active');
+    return;
+  }
+});
+</script>
+</body>
+</html>
